@@ -113,16 +113,12 @@ const Navbar = () => {
                       "active:scale-95 cursor-pointer transition-all duration-300",
                       isScrolled
                         ? cn(
-                            "inline-flex items-center px-4 py-1.5 text-sm rounded-full border",
+                            "inline-flex items-center px-4 py-1.5 text-sm rounded-full",
                             isActive
-                              ? "text-primary bg-primary/15 border-primary/40 font-semibold shadow-[0_0_12px_rgba(139,92,246,0.35)]"
-                              : "border-transparent text-white/80 hover:text-primary hover:bg-primary/10",
+                              ? "text-primary bg-primary/10 font-medium"
+                              : "text-white/80 hover:text-primary hover:bg-primary/10",
                           )
-                        : cn(
-                            "nav-desktop-li-items",
-                            isActive &&
-                              "text-primary bg-gray-800 ring-1 ring-primary/60 shadow-[0_0_14px_rgba(139,92,246,0.45)]",
-                          ),
+                        : cn("nav-desktop-li-items", isActive && "text-primary"),
                     )}
                   >
                     {link.name}
@@ -176,19 +172,13 @@ const Navbar = () => {
                     setIsMobileMenuOpen(false);
                   }}
                   className={cn(
-                    "flex items-center justify-between px-6 py-3 cursor-pointer transition-all duration-200 border-l-2",
+                    "flex items-center px-6 py-3 cursor-pointer transition-all duration-200",
                     isActive
-                      ? "text-primary bg-primary/15 font-medium border-primary"
-                      : "border-transparent text-white/80 hover:text-primary hover:bg-white/5",
+                      ? "text-primary bg-white/5 font-medium"
+                      : "text-white/80 hover:text-primary hover:bg-white/5",
                   )}
                 >
-                  <span>{link.name}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(139,92,246,0.8)]"
-                    />
-                  )}
+                  {link.name}
                 </Link>
               </li>
             );
