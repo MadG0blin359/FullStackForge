@@ -3,29 +3,55 @@ import { Link } from "react-scroll";
 import { useState, useEffect } from "react";
 import { MenuIcon, XIcon } from "lucide-react";
 
+const navLinks = [
+  { name: "Intro", href: "home" },
+  { name: "Projects", href: "projects" },
+  { name: "Experience", href: "about" },
+  { name: "Stack", href: "skills" },
+  { name: "Contact", href: "contact" },
+];
+
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      const scrollY = window.scrollY;
+      setIsScrolled(scrollY > 50);
+
+      if (scrollY < 100) {
+        setActiveSection("home");
+        return;
+      }
+
+      if (
+        window.innerHeight + scrollY >=
+        document.documentElement.scrollHeight - 60
+      ) {
+        setActiveSection("contact");
+        return;
+      }
+
+      const triggerLine = window.innerHeight * 0.4;
+      let current = "home";
+      for (const link of navLinks) {
+        const element = document.getElementById(link.href);
+        if (element && element.getBoundingClientRect().top <= triggerLine) {
+          current = link.href;
+        }
+      }
+      setActiveSection(current);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navLinks = [
-    { name: "Intro", href: "home" },
-    { name: "Projects", href: "projects" },
-    { name: "Experience", href: "about" },
-    { name: "Stack", href: "skills" },
-    { name: "Contact", href: "contact" },
-  ];
-
   const handleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
+    setIsMobileMenuOpen((prev) => !prev);
   };
 
   return (
@@ -39,6 +65,7 @@ const Navbar = () => {
         )}
       >
         <nav
+          aria-label="Primary navigation"
           className={cn(
             "flex items-center justify-between",
             "transition-all duration-500 ease-in-out",
@@ -50,7 +77,13 @@ const Navbar = () => {
           {/* Logo or Portfolio Name */}
           <div>
             <span className="text-xl font-bold cursor-pointer">
-              <Link to="home" smooth={true} duration={500}>
+              <Link
+                to="home"
+                href="#home"
+                smooth={true}
+                duration={500}
+                onClick={() => setActiveSection("home")}
+              >
                 <span className="text-glow">Shawaiz</span>{" "}
                 <span className="text-primary">Shahid</span>
               </Link>
@@ -64,27 +97,48 @@ const Navbar = () => {
               isScrolled && "ml-8",
             )}
           >
-            {navLinks.map((link) => (
-              <Link key={link.name} to={link.href} smooth={true} duration={500}>
-                <li
-                  className={cn(
-                    "active:scale-95 cursor-pointer transition-all duration-300",
-                    isScrolled
-                      ? "px-4 py-1.5 text-sm text-white/80 hover:text-primary hover:bg-primary/10 rounded-full"
-                      : "nav-desktop-li-items",
-                  )}
-                >
-                  {link.name}
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.href;
+              return (
+                <li key={link.name}>
+                  <Link
+                    to={link.href}
+                    href={`#${link.href}`}
+                    smooth={true}
+                    duration={500}
+                    offset={-80}
+                    aria-current={isActive ? "location" : undefined}
+                    onClick={() => setActiveSection(link.href)}
+                    className={cn(
+                      "active:scale-95 cursor-pointer transition-all duration-300",
+                      isScrolled
+                        ? cn(
+                            "inline-flex items-center px-4 py-1.5 text-sm rounded-full border",
+                            isActive
+                              ? "text-primary bg-primary/15 border-primary/40 font-semibold shadow-[0_0_12px_rgba(139,92,246,0.35)]"
+                              : "border-transparent text-white/80 hover:text-primary hover:bg-primary/10",
+                          )
+                        : cn(
+                            "nav-desktop-li-items",
+                            isActive &&
+                              "text-primary bg-gray-800 ring-1 ring-primary/60 shadow-[0_0_14px_rgba(139,92,246,0.45)]",
+                          ),
+                    )}
+                  >
+                    {link.name}
+                  </Link>
                 </li>
-              </Link>
-            ))}
+              );
+            })}
           </ul>
 
           {/* Mobile Menu Button */}
           <button
+            type="button"
             onClick={handleMobileMenu}
             className="sm:hidden rounded-full z-20 p-2 drop-shadow-[0_0_8px_#ffffff] text-white transition-all duration-300"
             aria-label={isMobileMenuOpen ? "Close Menu" : "Open Menu"}
+            aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? <XIcon size={24} /> : <MenuIcon size={24} />}
           </button>
@@ -106,16 +160,39 @@ const Navbar = () => {
         )}
       >
         <ul className="flex flex-col py-4">
-          {navLinks.map((link) => (
-            <Link key={link.name} to={link.href} smooth={true} duration={500}>
-              <li
-                className="px-6 py-3 text-white/80 hover:text-primary hover:bg-white/5 cursor-pointer transition-all duration-200"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {link.name}
+          {navLinks.map((link) => {
+            const isActive = activeSection === link.href;
+            return (
+              <li key={link.name}>
+                <Link
+                  to={link.href}
+                  href={`#${link.href}`}
+                  smooth={true}
+                  duration={500}
+                  offset={-80}
+                  aria-current={isActive ? "location" : undefined}
+                  onClick={() => {
+                    setActiveSection(link.href);
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={cn(
+                    "flex items-center justify-between px-6 py-3 cursor-pointer transition-all duration-200 border-l-2",
+                    isActive
+                      ? "text-primary bg-primary/15 font-medium border-primary"
+                      : "border-transparent text-white/80 hover:text-primary hover:bg-white/5",
+                  )}
+                >
+                  <span>{link.name}</span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(139,92,246,0.8)]"
+                    />
+                  )}
+                </Link>
               </li>
-            </Link>
-          ))}
+            );
+          })}
         </ul>
       </div>
     </>
