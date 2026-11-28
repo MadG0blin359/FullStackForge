@@ -413,7 +413,7 @@ const RoleDossierPanel = ({
 
 const About = () => {
   const [activeRoleId, setActiveRoleId] = useState(EXPERIENCES[0].id);
-  const [viewMode, setViewMode] = useState("focused"); // "focused" | "timeline"
+  const [viewMode, setViewMode] = useState("timeline"); // "timeline" | "focused"
   const [deliverablesByRole, setDeliverablesByRole] = useState({
     flyrank: 0,
     elevvo: 0,
@@ -459,23 +459,12 @@ const About = () => {
             </span>
           </div>
 
-          {/* Focused Role vs Full Timeline Toggle */}
+          {/* Full Timeline vs Focused Role Toggle */}
           <div
             role="group"
             aria-label="Experience view mode"
             className="inline-flex self-start sm:self-auto p-1 rounded-xl bg-card/80 border border-border/80"
           >
-            <button
-              type="button"
-              onClick={() => setViewMode("focused")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
-                viewMode === "focused"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Focused Role
-            </button>
             <button
               type="button"
               onClick={() => setViewMode("timeline")}
@@ -486,6 +475,17 @@ const About = () => {
               }`}
             >
               All Timeline
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("focused")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
+                viewMode === "focused"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Focused Role
             </button>
           </div>
         </div>
@@ -681,12 +681,12 @@ const About = () => {
         )}
 
         {/* Supporting Bento Foundation Strip */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 mt-8">
-          {/* Card 1: Impact Metrics */}
-          <div className="md:col-span-2 lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-card/65 backdrop-blur-sm border border-border/80 hover:border-primary/35 transition-colors text-left flex flex-col justify-between gap-4">
-            <div className="flex items-center justify-between">
+        <div className="mt-10 space-y-5">
+          {/* Band 1: Full-width Production Impact Strip */}
+          <div className="w-full p-5 sm:p-6 rounded-2xl bg-card/65 backdrop-blur-sm border border-border/80 hover:border-primary/35 transition-colors text-left">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-left">
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <Gauge size={16} className="text-primary" />
+                <Gauge size={16} className="text-primary shrink-0" />
                 <span>Production Impact</span>
               </div>
               <span className="text-xs text-muted-foreground">
@@ -694,19 +694,19 @@ const About = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
               {IMPACT_METRICS.map((item) => (
                 <div
                   key={item.label}
-                  className="p-3.5 rounded-xl bg-background/55 border border-border/75 text-left"
+                  className="p-4 rounded-xl bg-background/55 border border-border/75 text-left"
                 >
-                  <p className="text-xl md:text-2xl font-bold text-primary font-mono">
+                  <p className="text-xl sm:text-2xl font-bold text-primary font-mono">
                     {item.value}
                   </p>
-                  <p className="text-xs font-semibold text-foreground mt-1">
+                  <p className="text-sm font-semibold text-foreground mt-1">
                     {item.label}
                   </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     {item.sub}
                   </p>
                 </div>
@@ -714,72 +714,75 @@ const About = () => {
             </div>
           </div>
 
-          {/* Card 2: Education & Credentials */}
-          <div className="lg:col-span-4 p-5 sm:p-6 rounded-2xl bg-card/65 backdrop-blur-sm border border-border/80 hover:border-primary/35 transition-colors text-left flex flex-col justify-between gap-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <GraduationCap size={17} className="text-primary" />
-                <span>Education & Credentials</span>
+          {/* Band 2: Balanced 2-Card Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Left Card: Education & Credentials */}
+            <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-card/65 backdrop-blur-sm border border-border/80 hover:border-primary/35 transition-colors text-left flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-left">
+                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <GraduationCap size={17} className="text-primary shrink-0" />
+                  <span>Education & Credentials</span>
+                </div>
+                <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                  FAST-NUCES
+                </span>
               </div>
-              <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                FAST-NUCES
-              </span>
+
+              <div className="flex items-start gap-3.5 text-left">
+                <div className="p-3 rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
+                  <GraduationCap size={22} />
+                </div>
+                <div className="space-y-1 text-left">
+                  <p className="text-sm sm:text-base text-foreground font-semibold leading-snug">
+                    B.S. in Computer Science (Deep Learning)
+                  </p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    National University of Computer and Emerging Sciences
+                  </p>
+                  <p className="text-xs text-muted-foreground pt-0.5">
+                    Faisalabad, Pakistan • Aug. 2023 – June 2027
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div className="flex items-start gap-3.5">
-              <div className="p-3 rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
-                <GraduationCap size={22} />
-              </div>
-              <div className="space-y-1 text-left">
-                <p className="text-sm sm:text-base text-foreground font-semibold leading-snug">
-                  B.S. in Computer Science (Deep Learning)
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  National University of Computer and Emerging Sciences
-                </p>
-                <p className="text-xs text-muted-foreground pt-0.5">
-                  Faisalabad, Pakistan • Aug. 2023 – June 2027
+            {/* Right Card: Open to Collaborate */}
+            <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-primary/12 via-card/75 to-card/65 backdrop-blur-sm border border-primary/25 text-left flex flex-col justify-between gap-5">
+              <div className="space-y-1.5 text-left">
+                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                  <span>Open to Collaborate</span>
+                </div>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  Available for backend, full-stack, and systems engineering roles.
                 </p>
               </div>
-            </div>
-          </div>
 
-          {/* Card 3: Action / Availability CTA */}
-          <div className="lg:col-span-3 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-primary/12 via-card/75 to-card/65 backdrop-blur-sm border border-primary/25 text-left flex flex-col justify-between gap-4">
-            <div className="space-y-1 text-left">
-              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Open to Collaborate</span>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Available for backend, full-stack, and systems engineering roles.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2.5">
-              <Link
-                to="contact"
-                smooth={true}
-                duration={500}
-                className="block w-full"
-              >
-                <button
-                  type="button"
-                  className="cosmic-button w-full text-sm px-5 py-2.5 text-center"
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Link
+                  to="contact"
+                  smooth={true}
+                  duration={500}
+                  className="block w-full sm:flex-1"
                 >
-                  Get in Touch
-                </button>
-              </Link>
+                  <button
+                    type="button"
+                    className="cosmic-button w-full text-sm px-5 py-2.5 text-center whitespace-nowrap"
+                  >
+                    Get in Touch
+                  </button>
+                </Link>
 
-              <a
-                href="/Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full px-5 py-2.5 rounded-full border border-primary/60 text-primary font-medium transition-all duration-300 hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_12px_rgba(139,92,246,0.45)] active:scale-95 cursor-pointer flex items-center justify-center gap-2 text-sm"
-              >
-                <ExternalLink size={16} />
-                Open Resume
-              </a>
+                <a
+                  href="/Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:flex-1 px-5 py-2.5 rounded-full border border-primary/60 text-primary font-medium transition-all duration-300 hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_12px_rgba(139,92,246,0.45)] active:scale-95 cursor-pointer flex items-center justify-center gap-2 text-sm whitespace-nowrap"
+                >
+                  <ExternalLink size={16} />
+                  Open Resume
+                </a>
+              </div>
             </div>
           </div>
         </div>
