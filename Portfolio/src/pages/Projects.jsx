@@ -11,10 +11,20 @@ import {
   Smartphone,
   ShieldCheck,
   ShieldAlert,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
+
+const INITIAL_VISIBLE = 6;
 
 const Projects = () => {
   const [activeFilter, setActiveFilter] = useState("all");
+  const [showAll, setShowAll] = useState(false);
+
+  const handleFilterChange = (filterId) => {
+    setActiveFilter(filterId);
+    setShowAll(false);
+  };
 
   const projectsData = [
     {
@@ -94,7 +104,7 @@ const Projects = () => {
       title: "Comfety – AI Accessibility Assistant",
       description:
         "Zero-backend, bilingual (Urdu/English) mobile accessibility assistant for visually and speech-impaired users with gesture/shake/voice navigation, >=12 FPS on-device EfficientDet-Lite0 obstacle detection, Gemini 3.8 Flash camera OCR, and Groq Whisper speech-to-text with Nastaliq script conversion.",
-      image: null,
+      image: getImageUrl("Comfety.jpg"),
       icon: Smartphone,
       badge: "MOBILE APP",
       tag: "React Native • TFLite • Gemini & Whisper",
@@ -244,6 +254,11 @@ const Projects = () => {
       ? projectsData
       : projectsData.filter((project) => project.category === activeFilter);
 
+  const visibleProjects = showAll
+    ? filteredProjects
+    : filteredProjects.slice(0, INITIAL_VISIBLE);
+  const remainingCount = filteredProjects.length - INITIAL_VISIBLE;
+
   return (
     <section id="projects" className="py-24 px-4 relative min-h-dvh z-10">
       <div className="container mx-auto max-w-7xl">
@@ -265,7 +280,7 @@ const Projects = () => {
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveFilter(tab.id)}
+              onClick={() => handleFilterChange(tab.id)}
               className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 cursor-pointer ${
                 activeFilter === tab.id
                   ? "bg-primary text-primary-foreground shadow-[0_0_15px_rgba(139,92,246,0.5)] scale-105"
@@ -279,10 +294,20 @@ const Projects = () => {
 
         {/* Projects Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProjects.map((project) => (
+          {visibleProjects.map((project, index) => (
             <div
               key={project.id}
-              className="group relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(139,92,246,0.12)] flex flex-col"
+              style={
+                index >= INITIAL_VISIBLE
+                  ? {
+                      animationDelay: `${(index - INITIAL_VISIBLE) * 75}ms`,
+                      animationFillMode: "both",
+                    }
+                  : undefined
+              }
+              className={`group relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(139,92,246,0.12)] flex flex-col ${
+                index >= INITIAL_VISIBLE ? "animate-fade-in" : ""
+              }`}
             >
               {/* Project Image or Visual Header */}
               <div className="relative h-52 overflow-hidden bg-card/60 flex flex-col justify-between">
@@ -409,6 +434,44 @@ const Projects = () => {
             </div>
           ))}
         </div>
+
+        {/* See More / Show Less Toggle */}
+        {filteredProjects.length > INITIAL_VISIBLE && (
+          <div className="mt-12 flex items-center justify-center gap-4">
+            <div className="hidden sm:block h-px flex-1 max-w-[140px] bg-gradient-to-r from-transparent via-primary/40 to-primary/20" />
+            <div className="relative group">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-1 rounded-full bg-primary/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowAll((prev) => !prev)}
+                aria-expanded={showAll}
+                className="relative inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-card/80 backdrop-blur-md border border-primary/40 hover:border-primary text-sm font-medium text-foreground transition-all duration-300 hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] hover:scale-[1.02] active:scale-95 cursor-pointer"
+              >
+                <span>{showAll ? "Show Less" : "See More Projects"}</span>
+                {!showAll && (
+                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/30">
+                    +{remainingCount}
+                  </span>
+                )}
+                {showAll ? (
+                  <ChevronUp
+                    size={16}
+                    className="text-primary transition-transform duration-300 group-hover:-translate-y-0.5"
+                  />
+                ) : (
+                  <ChevronDown
+                    size={16}
+                    className="text-primary transition-transform duration-300 group-hover:translate-y-0.5"
+                  />
+                )}
+              </button>
+            </div>
+            <div className="hidden sm:block h-px flex-1 max-w-[140px] bg-gradient-to-l from-transparent via-primary/40 to-primary/20" />
+          </div>
+        )}
       </div>
     </section>
   );
