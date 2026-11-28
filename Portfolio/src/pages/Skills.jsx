@@ -142,7 +142,6 @@ const getColumnCount = () => {
 
 const Skills = () => {
   const [hoveredBranch, setHoveredBranch] = useState(null);
-  const [focusedBranch, setFocusedBranch] = useState(null);
   const [activeLanguage, setActiveLanguage] = useState(null);
   const [collapsedBranches, setCollapsedBranches] = useState({});
   const [cols, setCols] = useState(getColumnCount);
@@ -155,7 +154,7 @@ const Skills = () => {
   }, []);
 
   useEffect(() => {
-    if (!focusedBranch && !activeLanguage) return;
+    if (!activeLanguage) return;
 
     const handlePointerDown = (event) => {
       if (
@@ -164,27 +163,23 @@ const Skills = () => {
       ) {
         return;
       }
-      setFocusedBranch(null);
       setActiveLanguage(null);
     };
 
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [focusedBranch, activeLanguage]);
+  }, [activeLanguage]);
 
-  const activeBranchId = focusedBranch ?? hoveredBranch;
   const allCollapsed = skillBranches.every((branch) =>
     Boolean(collapsedBranches[branch.id]),
   );
 
   const isBranchHighlighted = (branch) => {
-    if (activeBranchId) return activeBranchId === branch.id;
     if (activeLanguage) return branch.languages.includes(activeLanguage);
-    return false;
+    return hoveredBranch === branch.id;
   };
 
   const isBranchDimmed = (branch) => {
-    if (activeBranchId) return activeBranchId !== branch.id;
     if (activeLanguage) return !branch.languages.includes(activeLanguage);
     return false;
   };
@@ -221,13 +216,7 @@ const Skills = () => {
     }
   };
 
-  const handleBranchFocus = (branchId) => {
-    setActiveLanguage(null);
-    setFocusedBranch((prev) => (prev === branchId ? null : branchId));
-  };
-
   const handleLanguageSelect = (languageName) => {
-    setFocusedBranch(null);
     setActiveLanguage((prev) => (prev === languageName ? null : languageName));
   };
 
@@ -327,15 +316,11 @@ const Skills = () => {
               </div>
             </div>
 
-            {(focusedBranch || activeLanguage) && (
+            {activeLanguage && (
               <div className="mt-3 pt-2.5 border-t border-border/50 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
-                  {focusedBranch
-                    ? `Focused branch: ${
-                        skillBranches.find((b) => b.id === focusedBranch)?.title
-                      }`
-                    : `Highlighting ${activeLanguage} ecosystem branches`}
+                  {`Highlighting ${activeLanguage} ecosystem branches`}
                 </span>
                 <span className="text-[11px] text-muted-foreground/80">
                   Click outside to reset
@@ -491,9 +476,7 @@ const Skills = () => {
 
                   {/* BRANCH CARD */}
                   <article
-                    data-stack-interactive="true"
-                    onClick={() => handleBranchFocus(branch.id)}
-                    className={`relative z-10 flex-1 flex flex-col rounded-2xl bg-card/85 backdrop-blur-md border p-5 text-left transition-all duration-300 cursor-pointer ${
+                    className={`relative z-10 flex-1 flex flex-col rounded-2xl bg-card/85 backdrop-blur-md border p-5 text-left transition-all duration-300 ${
                       highlighted
                         ? "border-primary/70 shadow-[0_0_30px_rgba(139,92,246,0.22)] -translate-y-0.5"
                         : "border-border/80 hover:border-primary/45"
@@ -532,6 +515,7 @@ const Skills = () => {
                         </span>
                         <button
                           type="button"
+                          data-stack-interactive="true"
                           aria-expanded={!isCollapsed}
                           aria-label={`${
                             isCollapsed ? "Expand" : "Collapse"
@@ -612,9 +596,8 @@ const Skills = () => {
         {/* Bottom Note */}
         <div className="mt-16 text-center">
           <p className="text-xs md:text-sm text-muted-foreground">
-            Click a core language or branch node to isolate its stack path,
-            click anywhere outside to reset focus, or collapse a branch to
-            toggle its level.
+            Select a core language to highlight its stack path, click anywhere
+            outside to reset, or collapse a branch to toggle its level.
           </p>
         </div>
       </div>
