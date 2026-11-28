@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Brain,
   ChevronDown,
@@ -73,13 +73,12 @@ const skillBranches = [
       "React Router",
       "Tailwind CSS",
       "Framer Motion",
-      "Chart.js",
       "Figma",
     ],
   },
   {
     id: "cloud",
-    title: "Cloud & Infrastructure",
+    title: "Infrastructure",
     subtitle: "Containers, Hosting & Edge",
     icon: Cloud,
     accent: "from-violet-500/20 to-cyan-500/10",
@@ -111,7 +110,7 @@ const skillBranches = [
   },
   {
     id: "engineering",
-    title: "Testing & Engineering",
+    title: "Testing",
     subtitle: "CI/CD, QA & System Design",
     icon: ShieldCheck,
     accent: "from-emerald-500/15 to-violet-500/10",
@@ -131,18 +130,51 @@ const skillBranches = [
 
 const totalLeaves = skillBranches.reduce(
   (sum, branch) => sum + branch.skills.length,
-  0
+  0,
 );
+
+const getColumnCount = () => {
+  if (typeof window === "undefined") return 3;
+  if (window.innerWidth >= 1024) return 3;
+  if (window.innerWidth >= 768) return 2;
+  return 1;
+};
 
 const Skills = () => {
   const [hoveredBranch, setHoveredBranch] = useState(null);
   const [focusedBranch, setFocusedBranch] = useState(null);
   const [activeLanguage, setActiveLanguage] = useState(null);
   const [collapsedBranches, setCollapsedBranches] = useState({});
+  const [cols, setCols] = useState(getColumnCount);
+
+  useEffect(() => {
+    const handleResize = () => setCols(getColumnCount());
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (!focusedBranch && !activeLanguage) return;
+
+    const handlePointerDown = (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("[data-stack-interactive]")
+      ) {
+        return;
+      }
+      setFocusedBranch(null);
+      setActiveLanguage(null);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [focusedBranch, activeLanguage]);
 
   const activeBranchId = focusedBranch ?? hoveredBranch;
-  const allCollapsed = skillBranches.every(
-    (branch) => Boolean(collapsedBranches[branch.id])
+  const allCollapsed = skillBranches.every((branch) =>
+    Boolean(collapsedBranches[branch.id]),
   );
 
   const isBranchHighlighted = (branch) => {
@@ -157,12 +189,24 @@ const Skills = () => {
     return false;
   };
 
-  const handleToggleCollapse = (branchId, event) => {
+  const handleToggleCollapse = (branchIndex, event) => {
     event.stopPropagation();
-    setCollapsedBranches((prev) => ({
-      ...prev,
-      [branchId]: !prev[branchId],
-    }));
+    const targetBranch = skillBranches[branchIndex];
+    if (!targetBranch) return;
+
+    const rowStart = Math.floor(branchIndex / cols) * cols;
+    const rowEnd = rowStart + cols;
+    const levelBranches = skillBranches.slice(rowStart, rowEnd);
+
+    setCollapsedBranches((prev) => {
+      const isCurrentlyCollapsed = Boolean(prev[targetBranch.id]);
+      const nextCollapsed = !isCurrentlyCollapsed;
+      const next = { ...prev };
+      levelBranches.forEach((branch) => {
+        next[branch.id] = nextCollapsed;
+      });
+      return next;
+    });
   };
 
   const handleToggleAll = () => {
@@ -230,8 +274,8 @@ const Skills = () => {
 
               <div className="flex items-center gap-2 self-start sm:self-center">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/25">
-                  <Layers className="h-3.5 w-3.5" />
-                  6 Branches · {totalLeaves} Leaves
+                  <Layers className="h-3.5 w-3.5" />6 Branches · {totalLeaves}{" "}
+                  Leaves
                 </span>
                 <button
                   type="button"
@@ -257,6 +301,7 @@ const Skills = () => {
                     <button
                       key={lang.name}
                       type="button"
+                      data-stack-interactive="true"
                       aria-pressed={isSelected}
                       onClick={() => handleLanguageSelect(lang.name)}
                       className={`group/lang inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs md:text-sm font-medium border transition-all duration-200 cursor-pointer ${
@@ -283,25 +328,18 @@ const Skills = () => {
             </div>
 
             {(focusedBranch || activeLanguage) && (
-              <div className="mt-3 pt-2.5 border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground">
+              <div className="mt-3 pt-2.5 border-t border-border/50 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
                   {focusedBranch
                     ? `Focused branch: ${
                         skillBranches.find((b) => b.id === focusedBranch)?.title
                       }`
                     : `Highlighting ${activeLanguage} ecosystem branches`}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFocusedBranch(null);
-                    setActiveLanguage(null);
-                  }}
-                  className="text-primary hover:underline cursor-pointer font-medium"
-                >
-                  Reset focus
-                </button>
+                <span className="text-[11px] text-muted-foreground/80">
+                  Click outside to reset
+                </span>
               </div>
             )}
           </div>
@@ -310,21 +348,21 @@ const Skills = () => {
           {/* Mobile (< md): transitions centered root stem into left-aligned indented vertical trunk */}
           <div className="md:hidden relative w-full h-10">
             <div className="absolute left-1/2 -translate-x-1/2 top-0 h-5 w-0.5 bg-gradient-to-b from-primary to-primary/40" />
-            <div className="absolute left-0 right-1/2 top-5 h-0.5 bg-primary/40" />
-            <div className="absolute left-0 top-5 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_10px_rgba(139,92,246,0.8)]" />
-            <div className="absolute left-0 top-5 bottom-0 w-0.5 bg-primary/30" />
+            <div className="absolute left-3 right-1/2 top-5 h-0.5 bg-primary/40" />
+            <div className="absolute left-3 top-5 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_10px_rgba(139,92,246,0.8)]" />
+            <div className="absolute left-3 top-5 bottom-0 w-0.5 bg-primary/30" />
           </div>
 
           {/* Tablet (md) & Desktop (lg+): straight vertical stem into center trunk hub */}
-          <div className="hidden md:flex flex-col items-center relative">
-            <div className="w-2.5 h-2.5 -mt-1.5 rounded-full bg-primary shadow-[0_0_12px_rgba(139,92,246,0.9)] z-20" />
+          <div className="hidden md:flex flex-col items-center relative h-8">
+            <div className="absolute top-0 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_12px_rgba(139,92,246,0.9)] z-20" />
             <div className="w-0.5 h-8 bg-gradient-to-b from-primary via-primary/60 to-primary/35" />
-            <div className="w-3 h-3 rounded-full bg-primary ring-4 ring-primary/20 shadow-[0_0_14px_rgba(139,92,246,0.8)] z-10" />
+            <div className="absolute bottom-0 translate-y-1/2 w-3 h-3 rounded-full bg-primary ring-4 ring-primary/20 shadow-[0_0_14px_rgba(139,92,246,0.8)] z-10" />
           </div>
         </div>
 
         {/* Canopy: 6 Domain Branches */}
-        <div className="relative max-md:pl-7">
+        <div className="relative max-md:pl-8 md:mt-0 lg:mt-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 lg:gap-x-6 gap-y-8 lg:gap-y-12 items-stretch">
             {skillBranches.map((branch, index) => {
               const Icon = branch.icon;
@@ -346,17 +384,17 @@ const Skills = () => {
                 >
                   {/* MOBILE (< md) LEFT INDENTED TRUNK + HORIZONTAL TWIG */}
                   <div
-                    className={`md:hidden pointer-events-none absolute -left-7 top-0 w-0.5 ${
+                    className={`md:hidden pointer-events-none absolute -left-5 top-0 w-0.5 ${
                       isLastMobile ? "h-7" : "-bottom-8"
                     } bg-primary/30`}
                   />
                   <div
-                    className={`md:hidden pointer-events-none absolute -left-7 top-7 w-7 h-px transition-colors duration-300 ${
+                    className={`md:hidden pointer-events-none absolute -left-5 top-7 w-5 h-px transition-colors duration-300 ${
                       highlighted ? "bg-primary" : "bg-primary/35"
                     }`}
                   />
                   <div
-                    className={`md:hidden pointer-events-none absolute -left-7 top-7 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+                    className={`md:hidden pointer-events-none absolute -left-5 top-7 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full transition-all duration-300 ${
                       highlighted
                         ? "bg-primary scale-125 shadow-[0_0_12px_rgba(139,92,246,0.95)]"
                         : "bg-primary/80 shadow-[0_0_8px_rgba(139,92,246,0.5)]"
@@ -412,16 +450,20 @@ const Skills = () => {
                     />
                   )}
 
-                  {/* Row 1 center column vertical trunk bridge down to Row 2 */}
+                  {/* Row 1 center column bottom exit dot & 16px stem down to Row 2's -top-8 (32px) rail */}
                   {index === 1 && (
-                    <div className="hidden lg:block pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-primary/30 z-0" />
-                  )}
-                  {/* Row 2 center column vertical spine bridge across the gap-y-12 (3rem = -top-12) */}
-                  {index === 4 && (
                     <>
-                      <div className="hidden lg:block pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 h-4 w-0.5 bg-primary/30" />
-                      <div className="hidden lg:block pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary ring-4 ring-primary/15 shadow-[0_0_12px_rgba(139,92,246,0.75)] z-10" />
+                      <div
+                        className={`hidden lg:block pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-2 h-2 rounded-full transition-colors duration-300 z-20 ${
+                          highlighted ? "bg-primary" : "bg-primary/60"
+                        }`}
+                      />
+                      <div className="hidden lg:block pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 h-4 w-0.5 bg-primary/30" />
                     </>
+                  )}
+                  {/* Row 2 center column hub dot where Row 1's -bottom-4 stem meets Row 2's -top-8 rail */}
+                  {index === 4 && (
+                    <div className="hidden lg:block pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary ring-4 ring-primary/15 shadow-[0_0_12px_rgba(139,92,246,0.75)] z-10" />
                   )}
 
                   {/* Vertical stem dropping from distribution rail into each Branch Card */}
@@ -449,6 +491,7 @@ const Skills = () => {
 
                   {/* BRANCH CARD */}
                   <article
+                    data-stack-interactive="true"
                     onClick={() => handleBranchFocus(branch.id)}
                     className={`relative z-10 flex-1 flex flex-col rounded-2xl bg-card/85 backdrop-blur-md border p-5 text-left transition-all duration-300 cursor-pointer ${
                       highlighted
@@ -493,7 +536,7 @@ const Skills = () => {
                           aria-label={`${
                             isCollapsed ? "Expand" : "Collapse"
                           } ${branch.title} branch`}
-                          onClick={(e) => handleToggleCollapse(branch.id, e)}
+                          onClick={(e) => handleToggleCollapse(index, e)}
                           className="p-1.5 rounded-lg hover:bg-primary/15 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
                         >
                           <ChevronDown
@@ -509,11 +552,11 @@ const Skills = () => {
                     <div
                       className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out ${
                         isCollapsed
-                          ? "grid-rows-[0fr] opacity-0 mt-0"
+                          ? "grid-rows-[0fr] opacity-0 mt-0 pointer-events-none"
                           : "grid-rows-[1fr] opacity-100 mt-4"
                       }`}
                     >
-                      <div className="overflow-hidden">
+                      <div className="overflow-hidden min-h-0">
                         <ul
                           className={`relative ml-3.5 pl-4 border-l transition-colors duration-300 space-y-1.5 py-0.5 ${
                             highlighted
@@ -567,8 +610,9 @@ const Skills = () => {
         {/* Bottom Note */}
         <div className="mt-16 text-center">
           <p className="text-xs md:text-sm text-muted-foreground">
-            Click a core language or branch node to isolate its stack path, or
-            collapse branches to scan domains.
+            Click a core language or branch node to isolate its stack path,
+            click anywhere outside to reset focus, or collapse a branch to
+            toggle its level.
           </p>
         </div>
       </div>
