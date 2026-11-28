@@ -8,6 +8,9 @@ import {
   Database,
   Cpu,
   Terminal,
+  Smartphone,
+  ShieldCheck,
+  ShieldAlert,
 } from "lucide-react";
 
 const Projects = () => {
@@ -87,6 +90,31 @@ const Projects = () => {
       featured: true,
     },
     {
+      id: 7,
+      title: "Comfety – AI Accessibility Assistant",
+      description:
+        "Zero-backend, bilingual (Urdu/English) mobile accessibility assistant for visually and speech-impaired users with gesture/shake/voice navigation, >=12 FPS on-device EfficientDet-Lite0 obstacle detection, Gemini 3.8 Flash camera OCR, and Groq Whisper speech-to-text with Nastaliq script conversion.",
+      image: null,
+      icon: Smartphone,
+      badge: "MOBILE APP",
+      tag: "React Native • TFLite • Gemini & Whisper",
+      gradient: "from-indigo-950 via-slate-900 to-fuchsia-950",
+      iconColor: "text-indigo-400",
+      technologies: [
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "TensorFlow Lite",
+        "Gemini API",
+        "Groq Whisper",
+      ],
+      category: "mobile",
+      isApi: false,
+      liveDemo: null,
+      github: "https://github.com/MadG0blin359/Comfety-App",
+      featured: true,
+    },
+    {
       id: 4,
       title: "Media Processing Pipeline",
       description:
@@ -160,6 +188,55 @@ const Projects = () => {
         "https://github.com/MadG0blin359/FullStackForge/tree/main/Streamer%20-%20SaaS%20App",
       featured: false,
     },
+    {
+      id: 8,
+      title: "SafeBite – Food Safety Scanner",
+      description:
+        "Mobile application helping users identify poisonous heavy metals in processed food using a custom barcode scanner and a RAG agent querying a vector database via REST APIs, deployed on AWS (IAM, RDS, EC2, Nginx).",
+      image: null,
+      icon: ShieldCheck,
+      badge: "MOBILE APP",
+      tag: "React Native • RAG Agent • AWS",
+      gradient: "from-cyan-950 via-slate-900 to-emerald-950",
+      iconColor: "text-teal-400",
+      technologies: [
+        "React Native",
+        "RAG Agent",
+        "REST APIs",
+        "AWS (IAM, RDS, EC2)",
+        "Nginx",
+      ],
+      category: "mobile",
+      isApi: false,
+      liveDemo: null,
+      github: "https://github.com/MadG0blin359/SafeBite-Backend",
+      featured: false,
+    },
+    {
+      id: 9,
+      title: "OCI Home Lab & Automated Honeypot",
+      description:
+        "Self-hosted Linux applications accessible via Apache Guacamole on a custom domain behind a VPN server, paired with an automated Linux honeypot backed by Oracle Database (SQL/PL-SQL) that captures and flags attacking bot IPs and request details.",
+      image: null,
+      icon: ShieldAlert,
+      badge: "CLOUD & SECURITY",
+      tag: "OCI • Apache Guacamole • Oracle DB",
+      gradient: "from-rose-950 via-slate-900 to-red-950",
+      iconColor: "text-rose-400",
+      technologies: [
+        "OCI",
+        "Linux",
+        "Apache Guacamole",
+        "Oracle Database",
+        "SQL/PL-SQL",
+        "VPN",
+      ],
+      category: "cloud",
+      isApi: false,
+      liveDemo: null,
+      github: "https://github.com/MadG0blin359/OCI-HoneyPot",
+      featured: false,
+    },
   ];
 
   const filteredProjects =
@@ -174,7 +251,7 @@ const Projects = () => {
           <span className="text-primary">Selected</span> Work
         </h2>
         <p className="text-muted-foreground text-center mb-8 max-w-2xl mx-auto">
-          Explore full-stack web applications, scalable REST APIs, and background processing systems
+          Explore full-stack web applications, scalable REST APIs, mobile apps, and cloud/security infrastructure
         </p>
 
         {/* Category Filter Tabs */}
@@ -183,6 +260,8 @@ const Projects = () => {
             { id: "all", label: "All Projects" },
             { id: "web", label: "Web Applications" },
             { id: "api", label: "Backend & APIs" },
+            { id: "mobile", label: "Mobile Apps" },
+            { id: "cloud", label: "Cloud & Security" },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -232,7 +311,7 @@ const Projects = () => {
                         <span className="w-2.5 h-2.5 rounded-full bg-green-500/80 inline-block" />
                       </div>
                       <span className="text-[11px] font-mono text-muted-foreground/80 tracking-wider">
-                        {project.isApi ? "API SERVICE" : "WEB APP"}
+                        {project.badge ?? (project.isApi ? "API SERVICE" : "WEB APP")}
                       </span>
                     </div>
 
@@ -283,33 +362,48 @@ const Projects = () => {
 
                 {/* Action Buttons */}
                 <div className="flex gap-2 mt-auto pt-2">
-                  <a
-                    href={project.liveDemo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 py-2 px-4 rounded-lg bg-primary text-white text-sm font-medium text-center flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] active:scale-95"
-                  >
-                    {project.isApi ? (
-                      <>
-                        <BookOpen size={16} />
-                        API Docs
-                      </>
-                    ) : (
-                      <>
-                        <Eye size={16} />
-                        Live Demo
-                      </>
-                    )}
-                  </a>
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="py-2 px-4 rounded-lg bg-gray-800 text-white transition-all duration-300 hover:scale-105 hover:bg-gray-700 hover:shadow-lg active:scale-95 flex items-center justify-center"
-                    aria-label={`GitHub repository for ${project.title}`}
-                  >
-                    <Github size={16} />
-                  </a>
+                  {project.liveDemo ? (
+                    <>
+                      <a
+                        href={project.liveDemo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 py-2 px-4 rounded-lg bg-primary text-white text-sm font-medium text-center flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] active:scale-95"
+                      >
+                        {project.isApi ? (
+                          <>
+                            <BookOpen size={16} />
+                            API Docs
+                          </>
+                        ) : (
+                          <>
+                            <Eye size={16} />
+                            Live Demo
+                          </>
+                        )}
+                      </a>
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="py-2 px-4 rounded-lg bg-gray-800 text-white transition-all duration-300 hover:scale-105 hover:bg-gray-700 hover:shadow-lg active:scale-95 flex items-center justify-center"
+                        aria-label={`GitHub repository for ${project.title}`}
+                      >
+                        <Github size={16} />
+                      </a>
+                    </>
+                  ) : (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 py-2 px-4 rounded-lg bg-gray-800 text-white text-sm font-medium text-center flex items-center justify-center gap-2 border border-white/10 transition-all duration-300 hover:scale-105 hover:bg-gray-700 hover:shadow-lg active:scale-95"
+                      aria-label={`GitHub repository for ${project.title}`}
+                    >
+                      <Github size={16} />
+                      View on GitHub
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
