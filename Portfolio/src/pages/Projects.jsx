@@ -15,7 +15,8 @@ import {
   ChevronUp,
 } from "lucide-react";
 
-const INITIAL_VISIBLE = 6;
+const INITIAL_VISIBLE = 3;
+const PEEK_VISIBLE = 6;
 
 const Projects = () => {
   const [activeFilter, setActiveFilter] = useState("all");
@@ -77,7 +78,7 @@ const Projects = () => {
       liveDemo: "https://api-lab-task-api-postgres.onrender.com/docs",
       github:
         "https://github.com/MadG0blin359/API-Lab/tree/main/task-api-postgres",
-      featured: true,
+      featured: false,
     },
     {
       id: 3,
@@ -105,6 +106,7 @@ const Projects = () => {
       description:
         "Zero-backend, bilingual (Urdu/English) mobile accessibility assistant for visually and speech-impaired users with gesture/shake/voice navigation, >=12 FPS on-device EfficientDet-Lite0 obstacle detection, Gemini 3.8 Flash camera OCR, and Groq Whisper speech-to-text with Nastaliq script conversion.",
       image: getImageUrl("Comfety.jpg"),
+      imageContain: true,
       icon: Smartphone,
       badge: "MOBILE APP",
       tag: "React Native • TFLite • Gemini & Whisper",
@@ -252,11 +254,15 @@ const Projects = () => {
   const filteredProjects =
     activeFilter === "all"
       ? projectsData
-      : projectsData.filter((project) => project.category === activeFilter);
+      : activeFilter === "featured"
+        ? projectsData.filter((project) => project.featured)
+        : projectsData.filter((project) => project.category === activeFilter);
 
-  const visibleProjects = showAll
-    ? filteredProjects
-    : filteredProjects.slice(0, INITIAL_VISIBLE);
+  const hasMore = filteredProjects.length > INITIAL_VISIBLE;
+  const isCollapsed = !showAll && hasMore;
+  const visibleProjects = isCollapsed
+    ? filteredProjects.slice(0, PEEK_VISIBLE)
+    : filteredProjects;
   const remainingCount = filteredProjects.length - INITIAL_VISIBLE;
 
   return (
@@ -266,13 +272,15 @@ const Projects = () => {
           <span className="text-primary">Selected</span> Work
         </h2>
         <p className="text-muted-foreground text-center mb-8 max-w-2xl mx-auto">
-          Explore full-stack web applications, scalable REST APIs, mobile apps, and cloud/security infrastructure
+          Explore full-stack web applications, scalable REST APIs, mobile apps,
+          and cloud/security infrastructure
         </p>
 
         {/* Category Filter Tabs */}
         <div className="flex justify-center items-center gap-2 sm:gap-3 mb-12 flex-wrap">
           {[
             { id: "all", label: "All Projects" },
+            { id: "featured", label: "Featured" },
             { id: "web", label: "Web Applications" },
             { id: "api", label: "Backend & APIs" },
             { id: "mobile", label: "Mobile Apps" },
@@ -293,151 +301,209 @@ const Projects = () => {
         </div>
 
         {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visibleProjects.map((project, index) => (
-            <div
-              key={project.id}
-              style={
-                index >= INITIAL_VISIBLE
-                  ? {
-                      animationDelay: `${(index - INITIAL_VISIBLE) * 75}ms`,
-                      animationFillMode: "both",
-                    }
-                  : undefined
-              }
-              className={`group relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(139,92,246,0.12)] flex flex-col ${
-                index >= INITIAL_VISIBLE ? "animate-fade-in" : ""
-              }`}
-            >
-              {/* Project Image or Visual Header */}
-              <div className="relative h-52 overflow-hidden bg-card/60 flex flex-col justify-between">
-                {project.image ? (
-                  <>
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                    {/* Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent opacity-60" />
-                  </>
-                ) : (
-                  <div
-                    className={`w-full h-full bg-gradient-to-br ${project.gradient} p-5 flex flex-col justify-between relative overflow-hidden`}
-                  >
-                    {/* Subtle grid pattern */}
-                    <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
+        <div
+          className={`relative ${isCollapsed ? "max-h-[710px] overflow-hidden" : ""}`}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {visibleProjects.map((project, index) => {
+              const isPeekCard = isCollapsed && index >= INITIAL_VISIBLE;
 
-                    {/* Window Header */}
-                    <div className="flex items-center justify-between z-10">
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80 inline-block" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-green-500/80 inline-block" />
+              return (
+                <div
+                  key={project.id}
+                  aria-hidden={isPeekCard ? "true" : undefined}
+                  style={
+                    showAll && index >= INITIAL_VISIBLE
+                      ? {
+                          animationDelay: `${(index - INITIAL_VISIBLE) * 75}ms`,
+                          animationFillMode: "both",
+                        }
+                      : undefined
+                  }
+                  className={`group relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(139,92,246,0.12)] flex flex-col ${
+                    showAll && index >= INITIAL_VISIBLE ? "animate-fade-in" : ""
+                  } ${isPeekCard ? "pointer-events-none select-none" : ""}`}
+                >
+                  {/* Project Image or Visual Header */}
+                  <div className="relative h-52 overflow-hidden bg-card/60 flex flex-col justify-between">
+                    {project.image ? (
+                      project.imageContain ? (
+                        <div
+                          className={`relative w-full h-full bg-gradient-to-br ${
+                            project.gradient ||
+                            "from-indigo-950 via-slate-900 to-fuchsia-950"
+                          } flex items-center justify-center overflow-hidden`}
+                        >
+                          <img
+                            src={project.image}
+                            alt=""
+                            aria-hidden="true"
+                            className="absolute inset-0 w-full h-full object-cover opacity-20 blur-xl scale-125 pointer-events-none"
+                          />
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            className="relative z-10 h-full w-auto max-w-full mx-auto object-contain py-2.5 rounded-xl drop-shadow-[0_8px_24px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-card/50 via-transparent to-transparent pointer-events-none" />
+                        </div>
+                      ) : (
+                        <>
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                          />
+                          {/* Overlay */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent opacity-60" />
+                        </>
+                      )
+                    ) : (
+                      <div
+                        className={`w-full h-full bg-gradient-to-br ${project.gradient} p-5 flex flex-col justify-between relative overflow-hidden`}
+                      >
+                        {/* Subtle grid pattern */}
+                        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
+
+                        {/* Window Header */}
+                        <div className="flex items-center justify-between z-10">
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80 inline-block" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-green-500/80 inline-block" />
+                          </div>
+                          <span className="text-[11px] font-mono text-muted-foreground/80 tracking-wider">
+                            {project.badge ??
+                              (project.isApi ? "API SERVICE" : "WEB APP")}
+                          </span>
+                        </div>
+
+                        {/* Center Icon & Tag */}
+                        <div className="flex flex-col items-center justify-center my-auto z-10">
+                          <div
+                            className={`p-3.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md ${project.iconColor} shadow-inner group-hover:scale-110 transition-transform duration-300`}
+                          >
+                            {project.icon && <project.icon size={32} />}
+                          </div>
+                          {project.tag && (
+                            <span className="mt-3 text-xs font-mono text-white/70 px-2.5 py-1 rounded bg-black/30 border border-white/10">
+                              {project.tag}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <span className="text-[11px] font-mono text-muted-foreground/80 tracking-wider">
-                        {project.badge ?? (project.isApi ? "API SERVICE" : "WEB APP")}
-                      </span>
+                    )}
+
+                    {/* Featured Badge */}
+                    {project.featured && (
+                      <div className="absolute top-3 left-3 bg-primary text-primary-foreground px-3 py-1 rounded-full text-xs font-semibold shadow-lg z-20">
+                        Featured
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Content */}
+                  <div className="p-5 flex flex-col flex-1">
+                    <h3 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors duration-300">
+                      {project.title}
+                    </h3>
+                    <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
+                      {project.description}
+                    </p>
+
+                    {/* Tech Stack */}
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {project.technologies.map((tech, techIndex) => (
+                        <span
+                          key={techIndex}
+                          className="px-2 py-0.5 bg-primary/10 text-primary/80 rounded text-xs"
+                        >
+                          {tech}
+                        </span>
+                      ))}
                     </div>
 
-                    {/* Center Icon & Tag */}
-                    <div className="flex flex-col items-center justify-center my-auto z-10">
-                      <div
-                        className={`p-3.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md ${project.iconColor} shadow-inner group-hover:scale-110 transition-transform duration-300`}
-                      >
-                        {project.icon && <project.icon size={32} />}
-                      </div>
-                      {project.tag && (
-                        <span className="mt-3 text-xs font-mono text-white/70 px-2.5 py-1 rounded bg-black/30 border border-white/10">
-                          {project.tag}
-                        </span>
+                    {/* Action Buttons */}
+                    <div className="flex gap-2 mt-auto pt-2">
+                      {project.liveDemo ? (
+                        <>
+                          <a
+                            href={project.liveDemo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            tabIndex={isPeekCard ? -1 : undefined}
+                            className="flex-1 py-2 px-4 rounded-lg bg-primary text-white text-sm font-medium text-center flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] active:scale-95"
+                          >
+                            {project.isApi ? (
+                              <>
+                                <BookOpen size={16} />
+                                API Docs
+                              </>
+                            ) : (
+                              <>
+                                <Eye size={16} />
+                                Live Demo
+                              </>
+                            )}
+                          </a>
+                          <a
+                            href={project.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            tabIndex={isPeekCard ? -1 : undefined}
+                            className="py-2 px-4 rounded-lg bg-gray-800 text-white transition-all duration-300 hover:scale-105 hover:bg-gray-700 hover:shadow-lg active:scale-95 flex items-center justify-center"
+                            aria-label={`GitHub repository for ${project.title}`}
+                          >
+                            <Github size={16} />
+                          </a>
+                        </>
+                      ) : (
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          tabIndex={isPeekCard ? -1 : undefined}
+                          className="flex-1 py-2 px-4 rounded-lg bg-gray-800 text-white text-sm font-medium text-center flex items-center justify-center gap-2 border border-white/10 transition-all duration-300 hover:scale-105 hover:bg-gray-700 hover:shadow-lg active:scale-95"
+                          aria-label={`GitHub repository for ${project.title}`}
+                        >
+                          <Github size={16} />
+                          View on GitHub
+                        </a>
                       )}
                     </div>
                   </div>
-                )}
-
-                {/* Featured Badge */}
-                {project.featured && (
-                  <div className="absolute top-3 left-3 bg-primary text-primary-foreground px-3 py-1 rounded-full text-xs font-semibold shadow-lg z-20">
-                    Featured
-                  </div>
-                )}
-              </div>
-
-              {/* Content */}
-              <div className="p-5 flex flex-col flex-1">
-                <h3 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors duration-300">
-                  {project.title}
-                </h3>
-                <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
-                  {project.description}
-                </p>
-
-                {/* Tech Stack */}
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {project.technologies.map((tech, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-0.5 bg-primary/10 text-primary/80 rounded text-xs"
-                    >
-                      {tech}
-                    </span>
-                  ))}
                 </div>
+              );
+            })}
+          </div>
 
-                {/* Action Buttons */}
-                <div className="flex gap-2 mt-auto pt-2">
-                  {project.liveDemo ? (
-                    <>
-                      <a
-                        href={project.liveDemo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 py-2 px-4 rounded-lg bg-primary text-white text-sm font-medium text-center flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] active:scale-95"
-                      >
-                        {project.isApi ? (
-                          <>
-                            <BookOpen size={16} />
-                            API Docs
-                          </>
-                        ) : (
-                          <>
-                            <Eye size={16} />
-                            Live Demo
-                          </>
-                        )}
-                      </a>
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="py-2 px-4 rounded-lg bg-gray-800 text-white transition-all duration-300 hover:scale-105 hover:bg-gray-700 hover:shadow-lg active:scale-95 flex items-center justify-center"
-                        aria-label={`GitHub repository for ${project.title}`}
-                      >
-                        <Github size={16} />
-                      </a>
-                    </>
-                  ) : (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 py-2 px-4 rounded-lg bg-gray-800 text-white text-sm font-medium text-center flex items-center justify-center gap-2 border border-white/10 transition-all duration-300 hover:scale-105 hover:bg-gray-700 hover:shadow-lg active:scale-95"
-                      aria-label={`GitHub repository for ${project.title}`}
-                    >
-                      <Github size={16} />
-                      View on GitHub
-                    </a>
-                  )}
-                </div>
-              </div>
+          {/* Bottom Blur & Fade Overlay */}
+          {isCollapsed && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-64 z-20"
+            >
+              <div
+                className="absolute inset-0 backdrop-blur-[4px]"
+                style={{
+                  maskImage:
+                    "linear-gradient(to bottom, transparent 0%, black 45%, black 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom, transparent 0%, black 45%, black 100%)",
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/70 to-background" />
             </div>
-          ))}
+          )}
         </div>
 
         {/* See More / Show Less Toggle */}
-        {filteredProjects.length > INITIAL_VISIBLE && (
-          <div className="mt-12 flex items-center justify-center gap-4">
+        {hasMore && (
+          <div
+            className={`${
+              isCollapsed ? "relative z-30 -mt-10" : "mt-12"
+            } flex items-center justify-center gap-4`}
+          >
             <div className="hidden sm:block h-px flex-1 max-w-[140px] bg-gradient-to-r from-transparent via-primary/40 to-primary/20" />
             <div className="relative group">
               <div
