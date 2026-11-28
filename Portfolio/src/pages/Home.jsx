@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ExternalLink } from "lucide-react";
 import { Link } from "react-scroll";
 
 const Home = () => {
@@ -32,11 +32,12 @@ const Home = () => {
             </Link>
             <a
               href="/Resume.pdf"
-              download
+              target="_blank"
+              rel="noopener noreferrer"
               className="px-8 py-3 rounded-full border-2 border-primary text-primary font-medium transition-all duration-300 hover:bg-primary hover:text-white hover:shadow-[0_0_10px_rgba(139,92,246,0.5)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2 text-lg"
             >
-              <ArrowDown size={20} />
-              Download CV
+              <ExternalLink size={20} />
+              Open Resume
             </a>
           </div>
         </div>

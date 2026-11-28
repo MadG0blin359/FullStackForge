@@ -13,7 +13,7 @@ A modern, interactive personal portfolio website built with **React 19**, **Vite
 - **📱 Fully Responsive** — Mobile-first design with hamburger menu navigation
 - **⚡ Smooth Scrolling** — Single-page app with seamless section navigation
 - **🎨 Modern UI** — Gradient borders, glassmorphism effects, and micro-animations
-- **📄 CV Download** — Downloadable resume directly from the About section
+- **📄 Resume Viewer** — Open resume directly in a new tab from the Home and About sections
 
 ## 📁 Project Structure
 

@@ -6,7 +6,7 @@ import {
   MapPin,
   GraduationCap,
   Zap,
-  ArrowDown,
+  ExternalLink,
   CheckCircle2,
 } from "lucide-react";
 
@@ -144,11 +144,12 @@ const About = () => {
               </Link>
               <a
                 href="/Resume.pdf"
-                download
+                target="_blank"
+                rel="noopener noreferrer"
                 className="px-6 py-3 rounded-full border-2 border-primary text-primary font-medium transition-all duration-300 hover:bg-primary hover:text-white hover:shadow-[0_0_10px_rgba(139,92,246,0.5)] hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center gap-2 text-base flex-1"
               >
-                <ArrowDown size={18} />
-                Download CV
+                <ExternalLink size={18} />
+                Open Resume
               </a>
             </div>
           </div>
