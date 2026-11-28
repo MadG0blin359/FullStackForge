@@ -488,7 +488,16 @@ const Skills = () => {
                     />
 
                     {/* Branch Header */}
-                    <div className="relative flex items-start justify-between gap-3">
+                    <button
+                      type="button"
+                      data-stack-interactive="true"
+                      aria-expanded={!isCollapsed}
+                      aria-label={`${
+                        isCollapsed ? "Expand" : "Collapse"
+                      } ${branch.title} branch`}
+                      onClick={(e) => handleToggleCollapse(index, e)}
+                      className="w-full text-left cursor-pointer relative flex items-start justify-between gap-3 group/header rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                    >
                       <div className="flex items-start gap-3">
                         <div
                           className={`p-2.5 rounded-xl border transition-colors duration-300 shrink-0 ${
@@ -513,24 +522,15 @@ const Skills = () => {
                         <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-background/70 border border-border text-muted-foreground">
                           {branch.skills.length}
                         </span>
-                        <button
-                          type="button"
-                          data-stack-interactive="true"
-                          aria-expanded={!isCollapsed}
-                          aria-label={`${
-                            isCollapsed ? "Expand" : "Collapse"
-                          } ${branch.title} branch`}
-                          onClick={(e) => handleToggleCollapse(index, e)}
-                          className="p-1.5 rounded-lg hover:bg-primary/15 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-                        >
+                        <span className="p-1.5 rounded-lg group-hover/header:bg-primary/15 text-muted-foreground group-hover/header:text-primary transition-colors">
                           <ChevronDown
                             className={`h-4 w-4 transition-transform duration-300 ${
                               isCollapsed ? "-rotate-90" : "rotate-0"
                             }`}
                           />
-                        </button>
+                        </span>
                       </div>
-                    </div>
+                    </button>
 
                     {/* Collapsible Tree Leaves */}
                     <div
