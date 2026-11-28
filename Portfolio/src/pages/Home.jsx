@@ -14,14 +14,15 @@ const Home = () => {
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-tight">
             <span className="opacity-0 animate-fade-in block">Hi, I'm a</span>
             <div className="block mt-2 whitespace-nowrap opacity-0 animate-fade-in-delay-1">
-              <span className="text-primary">Software</span>
-              <span className="text-gradient ml-2">Engineer</span>
+              <span className="text-primary">Forward Deployed</span>
+              <p className="text-gradient ml-2">Engineer</p>
             </div>
           </h1>
 
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto md:mx-0 opacity-0 animate-fade-in-delay-3 leading-relaxed">
             Specializing in back-end development, I build & deploy systems that
-            are highly scalable & super fast.
+            handle &gt;100k users simultaneously without performance
+            degradation.
           </p>
 
           <div className="pt-4 opacity-0 animate-fade-in-delay-4 flex flex-wrap gap-4 justify-center md:justify-start items-center">

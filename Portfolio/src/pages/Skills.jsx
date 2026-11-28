@@ -550,54 +550,56 @@ const Skills = () => {
 
                     {/* Collapsible Tree Leaves */}
                     <div
-                      className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out ${
+                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
                         isCollapsed
-                          ? "grid-rows-[0fr] opacity-0 mt-0 pointer-events-none"
-                          : "grid-rows-[1fr] opacity-100 mt-4"
+                          ? "grid-rows-[0fr] opacity-0 pointer-events-none"
+                          : "grid-rows-[1fr] opacity-100"
                       }`}
                     >
                       <div className="overflow-hidden min-h-0">
-                        <ul
-                          className={`relative ml-3.5 pl-4 border-l transition-colors duration-300 space-y-1.5 py-0.5 ${
-                            highlighted
-                              ? "border-primary/55"
-                              : "border-primary/25"
-                          }`}
-                        >
-                          {branch.skills.map((skill) => (
-                            <li
-                              key={skill}
-                              className="group/leaf relative flex items-center"
-                            >
-                              {/* Horizontal twig connector from vertical sub-branch */}
-                              <span
-                                className={`absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-px transition-colors duration-200 ${
-                                  highlighted
-                                    ? "bg-primary/60"
-                                    : "bg-primary/30 group-hover/leaf:bg-primary/70"
-                                }`}
-                              />
-                              {/* Twig joint dot */}
-                              <span
-                                className={`absolute -left-[5px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full transition-all duration-200 ${
-                                  highlighted
-                                    ? "bg-primary/90"
-                                    : "bg-primary/50 group-hover/leaf:bg-primary group-hover/leaf:scale-125"
-                                }`}
-                              />
-                              {/* Leaf Pill / Node */}
-                              <span
-                                className={`w-full px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium border transition-all duration-200 ${
-                                  highlighted
-                                    ? "bg-primary/10 border-primary/30 text-foreground hover:border-primary/60 hover:bg-primary/15"
-                                    : "bg-background/60 border-border/70 text-foreground/90 group-hover/leaf:border-primary/50 group-hover/leaf:bg-primary/10 group-hover/leaf:text-primary"
-                                }`}
+                        <div className="mt-4 pt-4 border-t border-border/60">
+                          <ul
+                            className={`relative ml-5 pl-4 pt-1 pb-1 border-l transition-colors duration-300 space-y-2 ${
+                              highlighted
+                                ? "border-primary/55"
+                                : "border-primary/25"
+                            }`}
+                          >
+                            {branch.skills.map((skill) => (
+                              <li
+                                key={skill}
+                                className="group/leaf relative flex items-center"
                               >
-                                {skill}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
+                                {/* Horizontal twig connector from vertical sub-branch */}
+                                <span
+                                  className={`absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-px transition-colors duration-200 ${
+                                    highlighted
+                                      ? "bg-primary/60"
+                                      : "bg-primary/30 group-hover/leaf:bg-primary/70"
+                                  }`}
+                                />
+                                {/* Twig joint dot */}
+                                <span
+                                  className={`absolute -left-[5px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full transition-all duration-200 ${
+                                    highlighted
+                                      ? "bg-primary/90"
+                                      : "bg-primary/50 group-hover/leaf:bg-primary group-hover/leaf:scale-125"
+                                  }`}
+                                />
+                                {/* Leaf Pill / Node */}
+                                <span
+                                  className={`w-full px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium border transition-all duration-200 ${
+                                    highlighted
+                                      ? "bg-primary/10 border-primary/30 text-foreground hover:border-primary/60 hover:bg-primary/15"
+                                      : "bg-background/60 border-border/70 text-foreground/90 group-hover/leaf:border-primary/50 group-hover/leaf:bg-primary/10 group-hover/leaf:text-primary"
+                                  }`}
+                                >
+                                  {skill}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
                   </article>
