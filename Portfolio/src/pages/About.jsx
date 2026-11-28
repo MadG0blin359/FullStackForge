@@ -64,7 +64,11 @@ const About = () => {
 
   const metrics = [
     { label: "Read Latency Cut", value: "~94%", sub: "80ms → 5ms with Redis" },
-    { label: "Concurrent Clients", value: "5,000+", sub: "PgBouncer Connection Pool" },
+    {
+      label: "Concurrent Clients",
+      value: "5,000+",
+      sub: "PgBouncer Connection Pool",
+    },
     { label: "Lighthouse Score", value: "98+", sub: "Sub-0.8s Frontend Load" },
   ];
 
@@ -80,7 +84,8 @@ const About = () => {
             Work <span className="text-primary">Experience</span>
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-base md:text-lg">
-            Proven track record in building high-concurrency backend APIs, caching layers, and responsive web platforms.
+            Proven track record in building high-concurrency backend APIs,
+            caching layers, and responsive web platforms.
           </p>
         </div>
 
@@ -92,7 +97,10 @@ const About = () => {
                 Full-Stack & Backend Engineering
               </h3>
               <p className="text-muted-foreground leading-relaxed">
-                Specializing in building secure, resilient REST APIs and performant user interfaces. Hands-on experience architecting authentication systems, caching strategies, containerized workflows, and database connection pooling.
+                Specializing in building secure, resilient REST APIs and
+                performant user interfaces. Hands-on experience architecting
+                authentication systems, caching strategies, containerized
+                workflows, and database connection pooling.
               </p>
             </div>
 
@@ -103,41 +111,42 @@ const About = () => {
                   key={idx}
                   className="p-3.5 rounded-xl bg-card/60 border border-border text-center hover:border-primary/40 transition-colors"
                 >
-                  <p className="text-xl md:text-2xl font-bold text-primary">{item.value}</p>
+                  <p className="text-xl md:text-2xl font-bold text-primary">
+                    {item.value}
+                  </p>
                   <p className="text-xs font-semibold mt-1">{item.label}</p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-1">{item.sub}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-1">
+                    {item.sub}
+                  </p>
                 </div>
               ))}
             </div>
 
             {/* Education Card */}
             <div className="p-5 rounded-2xl bg-card/50 border border-border hover:border-primary/30 transition-all duration-300">
-              <div className="flex items-start gap-4">
+              <div className="flex items-center gap-4">
                 <div className="p-3 rounded-xl bg-primary/10 text-primary">
                   <GraduationCap size={24} />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="font-bold text-base md:text-lg">
-                    FAST-NUCES
-                  </h4>
                   <p className="text-sm text-foreground/90 font-medium">
-                    B.S. in Computer Science (Software Engineering)
+                    B.S. in Computer Science (Deep Learning)
                   </p>
                   <p className="text-xs text-muted-foreground">
                     Faisalabad, Pakistan • Aug. 2023 – June 2027
                   </p>
-                  <div className="pt-2 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
-                      <Zap size={12} /> CGPA: 3.38 / 4.00 (84%)
-                    </span>
-                  </div>
                 </div>
               </div>
             </div>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 pt-2">
-              <Link to="contact" smooth={true} duration={500} className="flex-1">
+              <Link
+                to="contact"
+                smooth={true}
+                duration={500}
+                className="flex-1"
+              >
                 <button className="cosmic-button w-full text-base px-6 py-3">
                   Get in Touch
                 </button>
@@ -159,7 +168,7 @@ const About = () => {
             {experiences.map((exp, expIdx) => (
               <div
                 key={expIdx}
-                className="relative p-6 md:p-8 rounded-2xl bg-card/60 backdrop-blur-sm border border-border hover:border-primary/50 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(139,92,246,0.12)] group"
+                className="relative p-6 md:p-8 rounded-2xl bg-card/60 backdrop-blur-sm border border-border hover:border-primary/50 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(139,92,246,0.12)] group text-left"
               >
                 {/* Header with Title & Badge */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
@@ -190,10 +199,16 @@ const About = () => {
                 </div>
 
                 {/* Highlights List */}
-                <ul className="space-y-3 mb-6">
+                <ul className="space-y-3 mb-6 text-left">
                   {exp.highlights.map((bullet, bulletIdx) => (
-                    <li key={bulletIdx} className="flex items-start gap-3 text-sm text-muted-foreground leading-relaxed">
-                      <CheckCircle2 size={16} className="text-primary mt-1 shrink-0" />
+                    <li
+                      key={bulletIdx}
+                      className="flex items-start gap-3 text-sm text-muted-foreground leading-relaxed text-left"
+                    >
+                      <CheckCircle2
+                        size={16}
+                        className="text-primary mt-1 shrink-0"
+                      />
                       <span>{bullet}</span>
                     </li>
                   ))}
