@@ -1,6 +1,7 @@
 import React from "react";
 import { Github, Linkedin, Mail, Heart } from "lucide-react";
 import { Link } from "react-scroll";
+import { trackEvent } from "../lib/analytics";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -41,6 +42,9 @@ const Footer = () => {
               to="home"
               smooth={true}
               duration={500}
+              onClick={() =>
+                trackEvent("nav_click", { target: "home", location: "footer" })
+              }
               className="cursor-pointer"
             >
               <h3 className="text-2xl font-bold">
@@ -64,6 +68,12 @@ const Footer = () => {
                     to={link.href}
                     smooth={true}
                     duration={500}
+                    onClick={() =>
+                      trackEvent("nav_click", {
+                        target: link.href,
+                        location: "footer",
+                      })
+                    }
                     className="text-muted-foreground hover:text-primary transition-colors duration-300 cursor-pointer text-sm"
                   >
                     {link.name}
@@ -83,6 +93,12 @@ const Footer = () => {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent("social_click", {
+                      platform: social.label,
+                      location: "footer",
+                    })
+                  }
                   className="p-3 rounded-full bg-muted hover:bg-primary/20 transition-all duration-300 group"
                   aria-label={social.label}
                 >

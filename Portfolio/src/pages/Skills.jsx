@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { trackEvent } from "../lib/analytics";
 import {
   Brain,
   ChevronDown,
@@ -189,13 +190,18 @@ const Skills = () => {
     const targetBranch = skillBranches[branchIndex];
     if (!targetBranch) return;
 
+    const isCurrentlyCollapsed = Boolean(collapsedBranches[targetBranch.id]);
+    trackEvent("skill_branch_toggle", {
+      branch: targetBranch.title,
+      expanded: isCurrentlyCollapsed,
+    });
+
     const rowStart = Math.floor(branchIndex / cols) * cols;
     const rowEnd = rowStart + cols;
     const levelBranches = skillBranches.slice(rowStart, rowEnd);
 
     setCollapsedBranches((prev) => {
-      const isCurrentlyCollapsed = Boolean(prev[targetBranch.id]);
-      const nextCollapsed = !isCurrentlyCollapsed;
+      const nextCollapsed = !prev[targetBranch.id];
       const next = { ...prev };
       levelBranches.forEach((branch) => {
         next[branch.id] = nextCollapsed;
@@ -205,6 +211,7 @@ const Skills = () => {
   };
 
   const handleToggleAll = () => {
+    trackEvent("skill_tree_toggle_all", { expanded: allCollapsed });
     if (allCollapsed) {
       setCollapsedBranches({});
     } else {
@@ -217,6 +224,9 @@ const Skills = () => {
   };
 
   const handleLanguageSelect = (languageName) => {
+    trackEvent("skill_language_filter", {
+      language: activeLanguage === languageName ? "reset" : languageName,
+    });
     setActiveLanguage((prev) => (prev === languageName ? null : languageName));
   };
 

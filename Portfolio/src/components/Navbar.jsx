@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/lib/analytics";
 import { Link } from "react-scroll";
 import { useState, useEffect } from "react";
 import { MenuIcon, XIcon } from "lucide-react";
@@ -82,7 +83,13 @@ const Navbar = () => {
                 href="#home"
                 smooth={true}
                 duration={500}
-                onClick={() => setActiveSection("home")}
+                onClick={() => {
+                  setActiveSection("home");
+                  trackEvent("nav_click", {
+                    target: "home",
+                    location: "navbar",
+                  });
+                }}
               >
                 <span className="text-glow">Shawaiz</span>{" "}
                 <span className="text-primary">Shahid</span>
@@ -108,7 +115,13 @@ const Navbar = () => {
                     duration={500}
                     offset={-80}
                     aria-current={isActive ? "location" : undefined}
-                    onClick={() => setActiveSection(link.href)}
+                    onClick={() => {
+                      setActiveSection(link.href);
+                      trackEvent("nav_click", {
+                        target: link.href,
+                        location: "navbar",
+                      });
+                    }}
                     className={cn(
                       "active:scale-95 cursor-pointer transition-all duration-300",
                       isScrolled
@@ -170,6 +183,10 @@ const Navbar = () => {
                   onClick={() => {
                     setActiveSection(link.href);
                     setIsMobileMenuOpen(false);
+                    trackEvent("nav_click", {
+                      target: link.href,
+                      location: "navbar",
+                    });
                   }}
                   className={cn(
                     "flex items-center px-6 py-3 cursor-pointer transition-all duration-200",

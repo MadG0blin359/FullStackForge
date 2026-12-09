@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowDown, ExternalLink } from "lucide-react";
 import { Link } from "react-scroll";
+import { trackEvent } from "../lib/analytics";
 
 const Home = () => {
   return (
@@ -26,7 +27,17 @@ const Home = () => {
           </p>
 
           <div className="pt-4 opacity-0 animate-fade-in-delay-4 flex flex-wrap gap-4 justify-center md:justify-start items-center">
-            <Link to="projects" smooth={true} duration={500}>
+            <Link
+              to="projects"
+              smooth={true}
+              duration={500}
+              onClick={() =>
+                trackEvent("cta_click", {
+                  button_name: "view_my_work",
+                  section: "home",
+                })
+              }
+            >
               <span className="cosmic-button active:scale-95 text-lg px-8 py-3">
                 View My Work
               </span>
@@ -35,6 +46,7 @@ const Home = () => {
               href="/Resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent("resume_open", { section: "home" })}
               className="px-8 py-3 rounded-full border-2 border-primary text-primary font-medium transition-all duration-300 hover:bg-primary hover:text-white hover:shadow-[0_0_10px_rgba(139,92,246,0.5)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2 text-lg"
             >
               <ExternalLink size={20} />

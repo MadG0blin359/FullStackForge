@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { getImageUrl } from "../lib/imageURL";
+import { trackEvent } from "../lib/analytics";
 import {
   Github,
   Eye,
@@ -23,8 +24,17 @@ const Projects = () => {
   const [showAll, setShowAll] = useState(false);
 
   const handleFilterChange = (filterId) => {
+    trackEvent("project_filter", { category: filterId });
     setActiveFilter(filterId);
     setShowAll(false);
+  };
+
+  const handleProjectLinkClick = (project, linkType) => {
+    trackEvent("project_link_click", {
+      project_title: project.title,
+      link_type: linkType,
+      category: project.category,
+    });
   };
 
   const projectsData = [
@@ -432,6 +442,12 @@ const Projects = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             tabIndex={isPeekCard ? -1 : undefined}
+                            onClick={() =>
+                              handleProjectLinkClick(
+                                project,
+                                project.isApi ? "api_docs" : "live_demo"
+                              )
+                            }
                             className="flex-1 py-2 px-4 rounded-lg bg-primary text-white text-sm font-medium text-center flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] active:scale-95"
                           >
                             {project.isApi ? (
@@ -451,6 +467,9 @@ const Projects = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             tabIndex={isPeekCard ? -1 : undefined}
+                            onClick={() =>
+                              handleProjectLinkClick(project, "github")
+                            }
                             className="py-2 px-4 rounded-lg bg-gray-800 text-white transition-all duration-300 hover:scale-105 hover:bg-gray-700 hover:shadow-lg active:scale-95 flex items-center justify-center"
                             aria-label={`GitHub repository for ${project.title}`}
                           >
@@ -463,6 +482,9 @@ const Projects = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                           tabIndex={isPeekCard ? -1 : undefined}
+                          onClick={() =>
+                            handleProjectLinkClick(project, "github")
+                          }
                           className="flex-1 py-2 px-4 rounded-lg bg-gray-800 text-white text-sm font-medium text-center flex items-center justify-center gap-2 border border-white/10 transition-all duration-300 hover:scale-105 hover:bg-gray-700 hover:shadow-lg active:scale-95"
                           aria-label={`GitHub repository for ${project.title}`}
                         >
@@ -512,7 +534,13 @@ const Projects = () => {
               />
               <button
                 type="button"
-                onClick={() => setShowAll((prev) => !prev)}
+                onClick={() => {
+                  trackEvent("projects_toggle", {
+                    action: showAll ? "collapse" : "expand",
+                    filter: activeFilter,
+                  });
+                  setShowAll((prev) => !prev);
+                }}
                 aria-expanded={showAll}
                 className="relative inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-card/80 backdrop-blur-md border border-primary/40 hover:border-primary text-sm font-medium text-foreground transition-all duration-300 hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] hover:scale-[1.02] active:scale-95 cursor-pointer"
               >

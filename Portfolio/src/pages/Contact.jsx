@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { trackEvent } from "../lib/analytics";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -103,6 +104,7 @@ const Contact = () => {
   };
 
   const handleTopicSelect = (topic) => {
+    trackEvent("contact_topic_select", { topic });
     setFormData((prev) => ({
       ...prev,
       subject: topic,
@@ -155,10 +157,18 @@ const Contact = () => {
       const data = await response.json();
 
       if (data.success) {
+        trackEvent("contact_form_submit", {
+          status: "success",
+          topic: formData.subject,
+        });
         setSubmitStatus("success");
         setSubmitMessage("Thank you! Your message has been sent successfully.");
         setFormData(INITIAL_FORM);
       } else {
+        trackEvent("contact_form_submit", {
+          status: "error",
+          topic: formData.subject,
+        });
         setSubmitStatus("error");
         setSubmitMessage(
           data.message || "Something went wrong. Please try again.",
@@ -166,6 +176,10 @@ const Contact = () => {
       }
     } catch (error) {
       console.error("Error submitting form:", error);
+      trackEvent("contact_form_submit", {
+        status: "error",
+        topic: formData.subject,
+      });
       setSubmitStatus("error");
       setSubmitMessage("Something went wrong. Please check your connection.");
     } finally {
@@ -193,6 +207,7 @@ const Contact = () => {
     }
 
     if (copied) {
+      trackEvent("contact_email_copy", { section: "contact" });
       setCopyError(false);
       setIsCopied(true);
       copyTimeoutRef.current = setTimeout(() => {
@@ -266,6 +281,9 @@ const Contact = () => {
                     href="/Resume.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent("resume_open", { section: "contact" })
+                    }
                     className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-full border border-primary/60 text-primary text-sm font-medium transition-all duration-300 hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_14px_rgba(139,92,246,0.4)] active:scale-95"
                   >
                     <FileText size={16} />
@@ -313,6 +331,11 @@ const Contact = () => {
 
                   <a
                     href={`mailto:${EMAIL_ADDRESS}`}
+                    onClick={() =>
+                      trackEvent("contact_channel_click", {
+                        channel: "email_mailto",
+                      })
+                    }
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-primary/10 border border-primary/25 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <Mail size={14} />
@@ -337,6 +360,11 @@ const Contact = () => {
                     href={channel.href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent("contact_channel_click", {
+                        channel: channel.id,
+                      })
+                    }
                     className="group flex items-center justify-between gap-4 rounded-2xl bg-card/75 backdrop-blur-md border border-border/80 hover:border-primary/45 hover:bg-card/90 p-4 sm:p-5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">

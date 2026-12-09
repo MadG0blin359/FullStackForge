@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-scroll";
+import { trackEvent } from "../lib/analytics";
 import {
   Activity,
   Briefcase,
@@ -423,10 +424,31 @@ const About = () => {
     EXPERIENCES.find((exp) => exp.id === activeRoleId) ?? EXPERIENCES[0];
 
   const handleSelectDeliverable = (roleId, deliverableIdx) => {
+    const experience = EXPERIENCES.find((exp) => exp.id === roleId);
+    const deliverableTitle = experience?.deliverables[deliverableIdx]?.title;
+    if (deliverableTitle) {
+      trackEvent("experience_deliverable_select", {
+        company_id: roleId,
+        deliverable: deliverableTitle,
+      });
+    }
     setDeliverablesByRole((prev) => ({
       ...prev,
       [roleId]: deliverableIdx,
     }));
+  };
+
+  const handleViewModeChange = (mode) => {
+    trackEvent("experience_view_mode", { mode });
+    setViewMode(mode);
+  };
+
+  const handleRoleSelect = (exp) => {
+    trackEvent("experience_role_select", {
+      company: exp.company,
+      role: exp.role,
+    });
+    setActiveRoleId(exp.id);
   };
 
   return (
@@ -467,7 +489,7 @@ const About = () => {
           >
             <button
               type="button"
-              onClick={() => setViewMode("timeline")}
+              onClick={() => handleViewModeChange("timeline")}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
                 viewMode === "timeline"
                   ? "bg-primary text-primary-foreground shadow-sm"
@@ -478,7 +500,7 @@ const About = () => {
             </button>
             <button
               type="button"
-              onClick={() => setViewMode("focused")}
+              onClick={() => handleViewModeChange("focused")}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
                 viewMode === "focused"
                   ? "bg-primary text-primary-foreground shadow-sm"
@@ -501,7 +523,7 @@ const About = () => {
                   <button
                     key={exp.id}
                     type="button"
-                    onClick={() => setActiveRoleId(exp.id)}
+                    onClick={() => handleRoleSelect(exp)}
                     className={`text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer ${
                       isActive
                         ? "bg-primary/12 border-primary/60 shadow-[0_0_24px_rgba(139,92,246,0.16)]"
@@ -558,7 +580,7 @@ const About = () => {
 
                       <button
                         type="button"
-                        onClick={() => setActiveRoleId(exp.id)}
+                        onClick={() => handleRoleSelect(exp)}
                         className={`w-full text-left p-5 rounded-2xl border transition-all duration-250 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                           isActive
                             ? "bg-card/90 border-primary/60 shadow-[0_10px_30px_rgba(139,92,246,0.14)] translate-x-1"
@@ -767,6 +789,12 @@ const About = () => {
                 >
                   <button
                     type="button"
+                    onClick={() =>
+                      trackEvent("cta_click", {
+                        button_name: "get_in_touch",
+                        section: "experience",
+                      })
+                    }
                     className="cosmic-button w-full text-sm px-5 py-2.5 text-center whitespace-nowrap"
                   >
                     Get in Touch
@@ -777,6 +805,9 @@ const About = () => {
                   href="/Resume.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent("resume_open", { section: "experience" })
+                  }
                   className="w-full sm:flex-1 px-5 py-2.5 rounded-full border border-primary/60 text-primary font-medium transition-all duration-300 hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_12px_rgba(139,92,246,0.45)] active:scale-95 cursor-pointer flex items-center justify-center gap-2 text-sm whitespace-nowrap"
                 >
                   <ExternalLink size={16} />
